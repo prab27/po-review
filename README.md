@@ -41,4 +41,4 @@ Order state lives in the browser and resets on reload. `/api/draft` accepts only
 
 ## Deploy to Vercel
 
-Import the repository. Vercel detects Next.js. Add `GEMINI_API_KEY` as a **Sensitive** environment variable for Production, then deploy. If you add the key after deploying, redeploy.
+Import the repository. Vercel detects Next.js. Add `GEMINI_API_KEY` as a **Secret** environment variable for Production, then deploy. If you add the key after deploying, redeploy.
