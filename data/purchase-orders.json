@@ -1,0 +1,10 @@
+[
+  { "id": "PO-001", "version": 1, "source": "Digital", "sku": "A100", "quantity": 10, "unitPrice": 1300, "priceConfidence": 0.99 },
+  { "id": "PO-002", "version": 1, "source": "Digital", "sku": "A100", "quantity": 10, "unitPrice": 1350, "priceConfidence": 0.99 },
+  { "id": "PO-003", "version": 1, "source": "Digital", "sku": "A100", "quantity": 12, "unitPrice": 1300, "priceConfidence": 0.99 },
+  { "id": "PO-004", "version": 1, "source": "Digital", "sku": "B200", "quantity": 10, "unitPrice": 1300, "priceConfidence": 0.98 },
+  { "id": "PO-005", "version": 1, "source": "Scan", "sku": "A100", "quantity": 10, "unitPrice": 1300, "priceConfidence": 0.98 },
+  { "id": "PO-006", "version": 1, "source": "Scan", "sku": "A100", "quantity": 10, "unitPrice": 1300, "priceConfidence": 0.98 },
+  { "id": "PO-007", "version": 1, "source": "Scan", "sku": "A100", "quantity": 10, "unitPrice": 1300, "priceConfidence": 0.62 },
+  { "id": "PO-008", "version": 1, "source": "Scan", "sku": "A100", "quantity": 10, "unitPrice": 1800, "priceConfidence": 0.61 }
+]

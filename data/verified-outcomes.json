@@ -1,0 +1,10 @@
+{
+  "PO-001": { "outcome": "Clear" },
+  "PO-002": { "outcome": "Review" },
+  "PO-003": { "outcome": "Review" },
+  "PO-004": { "outcome": "Review" },
+  "PO-005": { "outcome": "Clear" },
+  "PO-006": { "outcome": "Review", "note": "A human checked the scan. The actual unit price is ₹1,800, not the extracted ₹1,300." },
+  "PO-007": { "outcome": "Clear" },
+  "PO-008": { "outcome": "Review" }
+}
