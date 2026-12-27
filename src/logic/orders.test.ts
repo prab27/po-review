@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CORRECTION, initialBook } from "./fixtures";
-import { approve, currentVersion, deliver, findRecord } from "./orders";
+import { approve, currentVersion, deliver, findRecord, isDone, nextOpenRecord, withdrawApproval } from "./orders";
 
 const { v1, v2 } = CORRECTION;
 const currentOf = (book: ReturnType<typeof initialBook>) =>
@@ -61,5 +61,28 @@ describe("deliveries", () => {
     const { book } = deliver(initialBook(), v2);
     const result = approve(book, "PO-009", 2);
     expect(result.status === "approved" && findRecord(result.book, "PO-009")!.approvedVersion).toBe(2);
+  });
+});
+
+describe("working through the queue", () => {
+  const approveOne = (book: ReturnType<typeof initialBook>, id: string) => {
+    const result = approve(book, id, 1);
+    if (result.status !== "approved") throw new Error("expected approval");
+    return result.book;
+  };
+
+  it("offers the next undecided order, wrapping to the top", () => {
+    const book = approveOne(approveOne(initialBook(), "PO-009"), "PO-001");
+    expect(nextOpenRecord(book, "PO-009")?.id).toBe("PO-002");
+  });
+
+  it("offers nothing when every order is approved", () => {
+    const book = initialBook().reduce((acc, record) => approveOne(acc, record.id), initialBook());
+    expect(nextOpenRecord(book, "PO-001")).toBeUndefined();
+  });
+
+  it("puts an order back when its approval is undone", () => {
+    const book = withdrawApproval(approveOne(initialBook(), "PO-001"), "PO-001");
+    expect(isDone(findRecord(book, "PO-001")!)).toBe(false);
   });
 });

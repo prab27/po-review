@@ -81,6 +81,20 @@ export function approve(book: OrderBook, id: string, viewedVersion: number): App
   };
 }
 
+export function withdrawApproval(book: OrderBook, id: string): OrderBook {
+  return book.map((r) => (r.id === id ? { ...r, approvedVersion: null } : r));
+}
+
+export function isDone(record: OrderRecord): boolean {
+  return record.approvedVersion === currentVersion(record).version;
+}
+
+/** The next order still waiting for a decision, going round from `id`. */
+export function nextOpenRecord(book: OrderBook, id: string): OrderRecord | undefined {
+  const start = book.findIndex((record) => record.id === id) + 1;
+  return [...book.slice(start), ...book.slice(0, start)].find((record) => !isDone(record));
+}
+
 export function holdForManualReview(book: OrderBook, id: string): OrderBook {
   return book.map((r) => (r.id === id ? { ...r, inManualReview: true } : r));
 }
