@@ -30,7 +30,7 @@ it("sends the PO and quote, and asks for the original first on a low-confidence 
   const prompt = JSON.parse(init!.body as string).contents[0].parts[0].text;
   expect(prompt).toContain("unit price ₹1,800");
   expect(prompt).toContain("unit price ₹1,300");
-  expect(prompt).toContain("check the original document before contacting the buyer");
+  expect(prompt).toContain("Check the original document before contacting the buyer");
 });
 
 it("never tells the model a verified outcome", async () => {
