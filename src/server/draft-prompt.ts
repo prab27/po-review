@@ -6,7 +6,7 @@ export const DRAFT_SYSTEM_PROMPT = `You write short internal notes for an operat
 Write exactly two short paragraphs of plain text, with no markdown and no greeting:
 "Check: ..." says what to check, naming the exact values involved.
 "Next: ..." says what to do next, following the guidance you are given.
-Speak to the operator directly, as in "Check the original". Never write "the operator". Keep the note under 90 words. Use only the facts given. Do not guess at a cause, a name, a date or a value that is not listed.`;
+Always start the paragraphs with the labels "Check:" and "Next:". The reader is the operator, so give plain instructions and never write "the operator". Keep the note under 90 words. Use only the facts given. Do not guess at a cause, a name, a date or a value that is not listed.`;
 
 function guidance(po: PurchaseOrder, quote: Quote): string {
   const matches = diffFields(quote, po).length === 0;
