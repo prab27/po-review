@@ -224,13 +224,15 @@ export function ReviewPanel(props: Props) {
       {!approved && !blocked && (
         <div className="decision">
           <p>
-            {needsReview
-              ? "Approve only once you have settled the point above."
-              : "Nothing stands in the way of approving this order."}
+            {superseded
+              ? `v${current.version} has replaced this version.`
+              : needsReview
+                ? "Approve only once you have settled the point above."
+                : "Nothing stands in the way of approving this order."}
           </p>
           <button
             type="button"
-            className={needsReview ? undefined : "primary"}
+            className={needsReview || superseded ? undefined : "primary"}
             onClick={props.onApprove}
           >
             Approve v{po.version}
