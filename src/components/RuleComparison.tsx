@@ -10,99 +10,100 @@ const RESULTS = RULES.map((rule) => ({
 export function RuleComparison() {
   return (
     <section id="rules" className="rules" aria-labelledby="rules-heading">
-      <h2 id="rules-heading">Auto-clear rules compared</h2>
-      <p className="rules-intro">
-        Scored on PO-001 to PO-008. A clear is incorrect when the verified outcome is Review. Rules never
-        see the verified outcomes.
-      </p>
+      <div className="rules-main">
+        <h2 id="rules-heading">Auto-clear rules compared</h2>
+        <p className="rules-intro">
+          Scored on PO-001 to PO-008. A clear is incorrect when the verified outcome is Review. Rules
+          never see the verified outcomes.
+        </p>
 
-      <div className="scroll">
-        <table className="scores">
-          <thead>
-            <tr>
-              <td rowSpan={2} />
-              <th scope="colgroup" colSpan={2}>
-                All orders
-              </th>
-              <th scope="colgroup" colSpan={2}>
-                Scans only
-              </th>
-            </tr>
-            <tr>
-              <th scope="col">Auto-clears / total</th>
-              <th scope="col">Incorrect clears / auto-clears</th>
-              <th scope="col">Auto-clears / total</th>
-              <th scope="col">Incorrect clears / auto-clears</th>
-            </tr>
-          </thead>
-          <tbody>
-            {RESULTS.map(({ rule, result }) => (
-              <tr key={rule.id} data-active={rule === ACTIVE_RULE}>
-                <th scope="row">
-                  {rule.name}
-                  {rule === ACTIVE_RULE && <span className="in-use">Used in the queue</span>}
-                  <span className="rule-description">{rule.description}</span>
-                </th>
-                <td>{formatRatio(result.overall.autoClears)}</td>
-                <td>{formatRatio(result.overall.incorrectClears)}</td>
-                <td>{formatRatio(result.scans.autoClears)}</td>
-                <td>{formatRatio(result.scans.incorrectClears)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div>
-        <h3>What each rule did with each order</h3>
         <div className="scroll">
-          <table className="orders">
+          <table className="scores">
             <thead>
               <tr>
-                <td />
-                {EVALUATION_ORDERS.map((po) => (
-                  <th scope="col" key={po.id}>
-                    {po.id}
-                    <span>{po.source}</span>
-                  </th>
-                ))}
+                <td rowSpan={2} />
+                <th scope="colgroup" colSpan={2}>
+                  All orders
+                </th>
+                <th scope="colgroup" colSpan={2}>
+                  Scans only
+                </th>
+              </tr>
+              <tr>
+                <th scope="col">Auto-clears / total</th>
+                <th scope="col">Incorrect clears / auto-clears</th>
+                <th scope="col">Auto-clears / total</th>
+                <th scope="col">Incorrect clears / auto-clears</th>
               </tr>
             </thead>
             <tbody>
-              {RULES.map((rule) => (
-                <tr key={rule.id}>
-                  <th scope="row">{rule.name}</th>
-                  {EVALUATION_ORDERS.map((po) => {
-                    const clears = rule.assess(po, QUOTE).recommendation === "Eligible for auto-clear";
-                    const incorrect = clears && OUTCOMES[po.id] === "Review";
-                    return (
-                      <td
-                        key={po.id}
-                        data-result={incorrect ? "incorrect" : clears ? "clear" : "review"}
-                      >
-                        {clears ? "Clear" : "Review"}
-                        {incorrect && <span>Incorrect</span>}
-                      </td>
-                    );
-                  })}
+              {RESULTS.map(({ rule, result }) => (
+                <tr key={rule.id} data-active={rule === ACTIVE_RULE}>
+                  <th scope="row">
+                    {rule.name}
+                    {rule === ACTIVE_RULE && <span className="in-use">Used in the queue</span>}
+                    <span className="rule-description">{rule.description}</span>
+                  </th>
+                  <td>{formatRatio(result.overall.autoClears)}</td>
+                  <td>{formatRatio(result.overall.incorrectClears)}</td>
+                  <td>{formatRatio(result.scans.autoClears)}</td>
+                  <td>{formatRatio(result.scans.incorrectClears)}</td>
                 </tr>
               ))}
-              <tr className="verified">
-                <th scope="row">Verified outcome</th>
-                {EVALUATION_ORDERS.map((po) => (
-                  <td key={po.id}>{OUTCOMES[po.id]}</td>
-                ))}
-              </tr>
             </tbody>
           </table>
         </div>
-        {EVALUATION_ORDERS.filter((po) => VERIFIED[po.id].note).map((po) => (
-          <p key={po.id} className="outcome-note">
-            {po.id}: {VERIFIED[po.id].note}
-          </p>
-        ))}
-      </div>
 
+        <div>
+          <h3>What each rule did with each order</h3>
+          <div className="scroll">
+            <table className="orders">
+              <thead>
+                <tr>
+                  <td />
+                  {EVALUATION_ORDERS.map((po) => (
+                    <th scope="col" key={po.id}>
+                      {po.id}
+                      <span>{po.source}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {RULES.map((rule) => (
+                  <tr key={rule.id}>
+                    <th scope="row">{rule.name}</th>
+                    {EVALUATION_ORDERS.map((po) => {
+                      const clears = rule.assess(po, QUOTE).recommendation === "Eligible for auto-clear";
+                      const incorrect = clears && OUTCOMES[po.id] === "Review";
+                      return (
+                        <td
+                          key={po.id}
+                          data-result={incorrect ? "incorrect" : clears ? "clear" : "review"}
+                        >
+                          {clears ? "Clear" : "Review"}
+                          {incorrect && <span>Incorrect</span>}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+                <tr className="verified">
+                  <th scope="row">Verified outcome</th>
+                  {EVALUATION_ORDERS.map((po) => (
+                    <td key={po.id}>{OUTCOMES[po.id]}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {EVALUATION_ORDERS.filter((po) => VERIFIED[po.id].note).map((po) => (
+            <p key={po.id} className="outcome-note">
+              {po.id}: {VERIFIED[po.id].note}
+            </p>
+          ))}
+        </div>
+      </div>
       <div className="rationale">
         <h3>Why the queue uses “{ACTIVE_RULE.name}”</h3>
         <p>

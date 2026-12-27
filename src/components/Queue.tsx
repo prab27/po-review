@@ -10,12 +10,15 @@ interface Props {
 
 export function Queue({ book, openId, onOpen }: Props) {
   return (
-    <section id="queue" aria-labelledby="queue-heading">
+    <section id="queue" className="queue-panel" aria-labelledby="queue-heading">
       <div className="queue-head">
         <h2 id="queue-heading">Queue</h2>
         <p>
           {book.filter(isDone).length} of {book.length} approved
         </p>
+      </div>
+      <div className="progress" aria-hidden="true">
+        <span style={{ width: `${(book.filter(isDone).length / book.length) * 100}%` }} />
       </div>
       <ul className="queue">
         {book.map((record) => {

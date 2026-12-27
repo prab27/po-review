@@ -7,6 +7,7 @@ import {
   currentVersion,
   deliver,
   findRecord,
+  isDone,
   nextOpenRecord,
   withdrawApproval,
   type ApprovalResult,
@@ -15,6 +16,7 @@ import {
 import { ACTIVE_RULE } from "../logic/rules";
 import type { PurchaseOrder } from "../logic/types";
 import { DeliverySimulator } from "./DeliverySimulator";
+import { FollowUp } from "./FollowUp";
 import { Queue } from "./Queue";
 import { ReviewPanel } from "./ReviewPanel";
 import { RuleComparison } from "./RuleComparison";
@@ -50,6 +52,16 @@ export function ReviewDesk() {
   const record = findRecord(book, view.id)!;
   const po = record.versions.find((v) => v.version === view.version)!;
 
+  const current = currentVersion(record);
+  const noFollowUp =
+    current.version !== po.version
+      ? `v${current.version} has replaced this version. Open it to draft a follow-up.`
+      : isDone(record)
+        ? "This order is approved, so there is nothing to follow up."
+        : ACTIVE_RULE.assess(po, QUOTE).recommendation !== "Needs review"
+          ? "Every field matches the quote, so there is nothing to follow up."
+          : null;
+
   function open(id: string, version: number) {
     setView({ id, version });
     setBlocked(null);
@@ -84,7 +96,7 @@ export function ReviewDesk() {
         <div className="masthead-inner">
           <h1>Purchase order review</h1>
           <p>
-            Queue rule: <strong>{ACTIVE_RULE.name}</strong> <a href="#rules">Why this rule?</a>
+            Queue rule <strong>{ACTIVE_RULE.name}</strong> <a href="#rules">Why this rule?</a>
           </p>
         </div>
       </header>
@@ -98,21 +110,28 @@ export function ReviewDesk() {
               po={po}
               quote={QUOTE}
               blocked={blocked}
-              draft={drafts.get(po)}
               next={nextOpenRecord(book, view.id)}
               onApprove={handleApprove}
               onUndoApproval={() => setBook(withdrawApproval(book, view.id))}
               onOpenNext={(next) => open(next.id, currentVersion(next).version)}
               onOpenVersion={(version) => open(po.id, version)}
-              onDraft={() => drafts.request(po)}
-              onEditDraft={(text) => drafts.edit(po, text)}
             />
-            <DeliverySimulator
-              correction={CORRECTION}
-              log={deliveryLog}
-              onDeliver={handleDeliver}
-              onReset={reset}
-            />
+            <div className="side">
+              <FollowUp
+                key={`${po.id}-${po.version}`}
+                po={po}
+                unavailable={noFollowUp}
+                draft={drafts.get(po)}
+                onDraft={() => drafts.request(po)}
+                onEdit={(text) => drafts.edit(po, text)}
+              />
+              <DeliverySimulator
+                correction={CORRECTION}
+                log={deliveryLog}
+                onDeliver={handleDeliver}
+                onReset={reset}
+              />
+            </div>
           </div>
         </div>
         <RuleComparison />

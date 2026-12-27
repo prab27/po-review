@@ -3,7 +3,7 @@ import { Anek_Latin } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const anek = Anek_Latin({ subsets: ["latin", "latin-ext"], variable: "--font-anek" });
+const anek = Anek_Latin({ subsets: ["latin", "latin-ext"], variable: "--font-anek", axes: ["wdth"] });
 
 export const metadata: Metadata = {
   title: "Purchase order review",
