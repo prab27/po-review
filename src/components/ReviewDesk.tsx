@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CORRECTION, initialBook, QUOTE } from "../logic/fixtures";
 import {
   approve,
   currentVersion,
   deliver,
   findRecord,
+  nextOpenRecord,
+  withdrawApproval,
   type ApprovalResult,
   type DeliveryOutcome,
 } from "../logic/orders";
@@ -43,6 +45,7 @@ export function ReviewDesk() {
   const [blocked, setBlocked] = useState<Blocked | null>(null);
   const [deliveryLog, setDeliveryLog] = useState<string[]>([]);
   const drafts = useDrafts();
+  const reviewRef = useRef<HTMLDivElement>(null);
 
   const record = findRecord(book, view.id)!;
   const po = record.versions.find((v) => v.version === view.version)!;
@@ -50,6 +53,8 @@ export function ReviewDesk() {
   function open(id: string, version: number) {
     setView({ id, version });
     setBlocked(null);
+    // On a narrow screen the review sits below the queue, so bring it into view.
+    if (window.matchMedia("(max-width: 56rem)").matches) reviewRef.current?.scrollIntoView();
   }
 
   function handleApprove() {
@@ -67,7 +72,8 @@ export function ReviewDesk() {
 
   function reset() {
     setBook(initialBook());
-    open("PO-001", 1);
+    setView({ id: "PO-001", version: 1 });
+    setBlocked(null);
     setDeliveryLog([]);
     drafts.clear();
   }
@@ -75,15 +81,32 @@ export function ReviewDesk() {
   return (
     <>
       <header className="masthead">
-        <h1>Purchase order review</h1>
-        <p>
-          Queue rule: <strong>{ACTIVE_RULE.name}</strong>
-        </p>
+        <div className="masthead-inner">
+          <h1>Purchase order review</h1>
+          <p>
+            Queue rule: <strong>{ACTIVE_RULE.name}</strong> <a href="#rules">Why this rule?</a>
+          </p>
+        </div>
       </header>
       <main>
         <div className="desk">
-          <div className="side">
-            <Queue book={book} openId={view.id} onOpen={open} />
+          <Queue book={book} openId={view.id} onOpen={open} />
+          <div className="work" ref={reviewRef}>
+            <ReviewPanel
+              key={`${po.id}-${po.version}`}
+              record={record}
+              po={po}
+              quote={QUOTE}
+              blocked={blocked}
+              draft={drafts.get(po)}
+              next={nextOpenRecord(book, view.id)}
+              onApprove={handleApprove}
+              onUndoApproval={() => setBook(withdrawApproval(book, view.id))}
+              onOpenNext={(next) => open(next.id, currentVersion(next).version)}
+              onOpenVersion={(version) => open(po.id, version)}
+              onDraft={() => drafts.request(po)}
+              onEditDraft={(text) => drafts.edit(po, text)}
+            />
             <DeliverySimulator
               correction={CORRECTION}
               log={deliveryLog}
@@ -91,18 +114,6 @@ export function ReviewDesk() {
               onReset={reset}
             />
           </div>
-          <ReviewPanel
-            key={`${po.id}-${po.version}`}
-            record={record}
-            po={po}
-            quote={QUOTE}
-            blocked={blocked}
-            draft={drafts.get(po)}
-            onApprove={handleApprove}
-            onOpenVersion={(version) => open(po.id, version)}
-            onDraft={() => drafts.request(po)}
-            onEditDraft={(text) => drafts.edit(po, text)}
-          />
         </div>
         <RuleComparison />
       </main>
